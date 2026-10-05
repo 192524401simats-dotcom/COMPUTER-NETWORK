@@ -1,0 +1,374 @@
+
+from collections import deque
+
+def solve(start, goal):
+    queue = deque([(start, [])])
+    visited = {start}
+
+    while queue:
+        state, path = queue.popleft()
+
+        if state == goal:
+            return path + [state]
+
+        zero = state.index(0)
+        row = zero // 3
+        col = zero % 3
+
+        # Generate possible moves
+        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+        for dr, dc in directions:
+            r = row + dr
+            c = col + dc
+
+            if 0 <= r < 3 and 0 <= c < 3:
+                new_zero = r * 3 + c
+
+                new_state = list(state)
+                new_state[zero], new_state[new_zero] = \
+                    new_state[new_zero], new_state[zero]
+
+                new_state = tuple(new_state)
+
+                if new_state not in visited:
+                    visited.add(new_state)
+                    queue.append((new_state, path + [state]))
+
+    return None
+
+
+# Input
+print("Enter initial state (use 0 for blank):")
+start = tuple(map(int, input().split()))
+
+print("Enter goal state:")
+goal = tuple(map(int, input().split()))
+
+# Solve
+solution = solve(start, goal)
+
+# Display result
+if solution:
+    print("\nSolution:")
+    for state in solution:
+        print(state[0], state[1], state[2])
+        print(state[3], state[4], state[5])
+        print(state[6], state[7], state[8])
+        print()
+else:
+    print("No solution")
+OUTPUT:
+Input:
+
+Enter initial state (use 0 for blank):
+1 2 3 4 0 6 7 5 8
+
+Enter goal state:
+1 2 3 4 5 6 7 8 0
+
+Output:
+
+Solution:
+
+1 2 3
+4 0 6
+7 5 8
+
+1 2 3
+4 5 6
+7 0 8
+
+1 2 3
+4 5 6
+7 8 0
+2.def solve(board, row):
+    if row == 8:
+        return True
+
+    for col in range(8):
+        if safe(board, row, col):
+            board[row] = col
+
+            if solve(board, row + 1):
+                return True
+
+            board[row] = -1
+
+    return False
+
+
+def safe(board, row, col):
+    for i in range(row):
+        if board[i] == col:
+            return False
+
+        if abs(board[i] - col) == abs(i - row):
+            return False
+
+    return True
+
+
+# Create empty board
+board = [-1] * 8
+
+# Solve
+if solve(board, 0):
+    print("Solution:")
+
+    for row in range(8):
+        for col in range(8):
+            if board[row] == col:
+                print("Q", end=" ")
+            else:
+                print(".", end=" ")
+        print()
+else:
+    print("No solution")
+OUTPUT:
+Solution:
+Q . . . . . . .
+. . . . Q . . .
+. . . . . . . Q
+. . . . . Q . .
+. . Q . . . . .
+. . . . . . Q .
+. Q . . . . . .
+. . . Q . . . .
+
+3.from collections import deque
+
+def water_jug(a, b, target):
+    queue = deque([(0, 0)])
+    visited = set()
+
+    while queue:
+        x, y = queue.popleft()
+
+        if (x, y) in visited:
+            continue
+
+        visited.add((x, y))
+        print(x, y)
+
+        if x == target or y == target:
+            print("Target reached!")
+            return
+
+        states = [
+            (a, y),                 # Fill jug A
+            (x, b),                 # Fill jug B
+            (0, y),                 # Empty jug A
+            (x, 0),                 # Empty jug B
+            (x - min(x, b-y), y + min(x, b-y)),  # A -> B
+            (x + min(y, a-x), y - min(y, a-x))   # B -> A
+        ]
+
+        for state in states:
+            if state not in visited:
+                queue.append(state)
+
+    print("No solution")
+
+
+# Input
+a = int(input("Enter capacity of Jug A: "))
+b = int(input("Enter capacity of Jug B: "))
+target = int(input("Enter target amount: "))
+
+print("\nSteps:")
+water_jug(a, b, target)
+
+
+Example Input
+Enter capacity of Jug A: 4
+Enter capacity of Jug B: 3
+Enter target amount: 2
+Output
+Steps:
+0 0
+4 0
+1 3
+1 0
+0 1
+4 1
+2 3
+Target reached!
+
+4.from itertools import permutations
+
+def solve(words, result):
+    letters = set("".join(words) + result)
+
+    if len(letters) > 10:
+        print("Too many letters")
+        return
+
+    first = set(word[0] for word in words + [result])
+
+    for p in permutations(range(10), len(letters)):
+        d = dict(zip(letters, p))
+
+        # First letter cannot be zero
+        if any(d[x] == 0 for x in first):
+            continue
+
+        total = 0
+
+        for word in words:
+            value = 0
+            for ch in word:
+                value = value * 10 + d[ch]
+            total += value
+
+        value = 0
+        for ch in result:
+            value = value * 10 + d[ch]
+
+        if total == value:
+            print("\nSolution:")
+            print(d)
+
+            for word in words:
+                print(word, "=", number(word, d))
+
+            print(result, "=", number(result, d))
+            return
+
+    print("No solution")
+
+
+def number(word, d):
+    value = 0
+    for ch in word:
+        value = value * 10 + d[ch]
+    return value
+
+
+# Input
+n = int(input("Enter number of words: "))
+
+words = []
+
+for i in range(n):
+    words.append(input("Enter word: ").upper())
+
+result = input("Enter result word: ").upper()
+
+solve(words, result)
+
+Example
+
+Input:
+
+Enter number of words: 2
+Enter word: SEND
+Enter word: MORE
+Enter result word: MONEY
+
+Output:
+
+Solution:
+{'S': 9, 'E': 5, 'N': 6, 'D': 7, 'M': 1, 'O': 0, 'R': 8, 'Y': 2}
+
+SEND = 9567
+MORE = 1085
+MONEY = 10652
+
+5.from collections import deque
+
+def valid(m, c, total_m, total_c):
+    if m < 0 or c < 0 or m > total_m or c > total_c:
+        return False
+
+    # Left side
+    if m > 0 and m < c:
+        return False
+
+    # Right side
+    rm = total_m - m
+    rc = total_c - c
+
+    if rm > 0 and rm < rc:
+        return False
+
+    return True
+
+
+def solve(total_m, total_c, boat_capacity):
+
+    start = (total_m, total_c, 1)
+    goal = (0, 0, 0)
+
+    queue = deque([(start, [start])])
+    visited = {start}
+
+    while queue:
+
+        state, path = queue.popleft()
+
+        if state == goal:
+            print("\nSolution:")
+            for s in path:
+                print(s)
+            return
+
+        m, c, boat = state
+
+        # Try all possible passengers
+        for missionaries in range(boat_capacity + 1):
+            for cannibals in range(boat_capacity + 1):
+
+                if missionaries + cannibals == 0:
+                    continue
+
+                if missionaries + cannibals > boat_capacity:
+                    continue
+
+                # Boat on left
+                if boat == 1:
+                    nm = m - missionaries
+                    nc = c - cannibals
+                    nb = 0
+
+                # Boat on right
+                else:
+                    nm = m + missionaries
+                    nc = c + cannibals
+                    nb = 1
+
+                new_state = (nm, nc, nb)
+
+                if valid(nm, nc, total_m, total_c):
+                    if new_state not in visited:
+                        visited.add(new_state)
+                        queue.append((new_state, path + [new_state]))
+
+    print("No solution")
+
+
+# Input
+m = int(input("Enter number of missionaries: "))
+c = int(input("Enter number of cannibals: "))
+b = int(input("Enter boat capacity: "))
+
+solve(m, c, b)
+
+OUTPUT:
+Enter number of missionaries: 3
+Enter number of cannibals: 3
+Enter boat capacity: 2
+Output
+Solution:
+(3, 3, 1)
+(3, 1, 0)
+(3, 2, 1)
+(3, 0, 0)
+(3, 1, 1)
+(1, 1, 0)
+(2, 2, 1)
+(0, 2, 0)
+(0, 3, 1)
+(0, 1, 0)
+(0, 2, 1)
+(0, 0, 0)
